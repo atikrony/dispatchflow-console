@@ -20,6 +20,7 @@ import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import { memo } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { useDropGlide } from '../../lib/dropMotion';
 import { formatName } from '../../lib/format';
 import { leadingEdgeCollision, stepThroughList } from '../../lib/verticalSorting';
 import { selectShipmentById } from '../shipments/selectors';
@@ -99,12 +100,14 @@ const SortableStop = memo(function SortableStop({
   const {
     attributes,
     listeners,
+    node,
     setNodeRef,
     setActivatorNodeRef,
     transform,
     transition,
     isDragging,
   } = useSortable({ id: trackingId });
+  useDropGlide(node, isDragging);
 
   if (!shipment) return null;
 

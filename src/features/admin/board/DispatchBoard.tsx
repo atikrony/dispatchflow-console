@@ -12,13 +12,16 @@ import {
   type DragEndEvent,
   type DragOverEvent,
   type DragStartEvent,
+  type DropAnimation,
   type MeasuringConfiguration,
 } from '@dnd-kit/core';
 import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import Grid from '@mui/material/Grid';
 import { useCallback, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { useNotify } from '../../../components/notifications/notifyContext';
+import { DROP_EASING, DROP_MS } from '../../../lib/dropMotion';
 import {
   selectDriver,
   selectPoolIds,
@@ -53,6 +56,30 @@ const MEASURING: MeasuringConfiguration = {
   dragOverlay: {
     measure: (card) => getClientRect(card.parentElement ?? card, { ignoreTransform: true }),
   },
+};
+
+/**
+ * Glides the released card into its slot. dnd-kit works out the end point from a card measured
+ * where it is on screen; MEASURING gives its starting place, so the distance already dragged has
+ * to come off again. The width follows too, because the two columns differ slightly.
+ */
+const DROP_ANIMATION: DropAnimation = {
+  duration: DROP_MS,
+  easing: DROP_EASING,
+  keyframes: ({ active, dragOverlay, transform: { initial, final } }) => [
+    {
+      transform: CSS.Translate.toString(initial),
+      width: `${dragOverlay.rect.width}px`,
+    },
+    {
+      transform: CSS.Translate.toString({
+        ...final,
+        x: final.x - initial.x,
+        y: final.y - initial.y,
+      }),
+      width: `${active.rect.width}px`,
+    },
+  ],
 };
 
 /** The pool is always sorted by tracking id, so its cards don't make room for a dragged one. */
@@ -207,7 +234,7 @@ export function DispatchBoard() {
         </BoardColumn>
       </Grid>
 
-      <DragOverlay>
+      <DragOverlay dropAnimation={DROP_ANIMATION}>
         {drag && draggedShipment && (
           <ParcelCard shipment={draggedShipment} columnId={drag.target} isOverlay />
         )}
