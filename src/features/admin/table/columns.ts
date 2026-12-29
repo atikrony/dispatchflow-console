@@ -14,7 +14,7 @@ export const COLUMNS: Column[] = [
   { id: 'phone', label: 'Phone', width: 116 },
   { id: 'street', label: 'Full Street Address', width: 148 },
   { id: 'city', label: 'City/Zip', width: 120, sortKey: 'city' },
-  { id: 'manifest', label: 'Parcel Manifest Summary', width: 212 },
+  { id: 'manifest', label: 'Parcel Manifest Summary', width: 204 },
   { id: 'cod', label: 'COD Total', width: 82, sortKey: 'codAmount' },
   { id: 'priority', label: 'Priority', width: 112, sortKey: 'priority' },
   { id: 'status', label: 'Status', width: 150, sortKey: 'status' },

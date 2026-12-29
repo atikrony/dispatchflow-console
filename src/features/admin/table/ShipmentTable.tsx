@@ -29,7 +29,7 @@ import { selectTableFilters, selectVisibleShipmentIds } from './selectors';
 import { ShipmentRow } from './ShipmentRow';
 import { filtersCleared, sortToggled } from './tableFiltersSlice';
 import { TableToolbar } from './TableToolbar';
-import { useScrollEdges } from './useScrollEdges';
+import { useScrollEdges, VISIBLE_WIDTH } from './useScrollEdges';
 
 const EDGE_SHADOW = {
   content: '""',
@@ -141,7 +141,6 @@ export function ShipmentTable() {
         data-hidden-right={edges.right}
         sx={[
           {
-            containerType: 'inline-size',
             maxHeight: 'min(80dvh, 900px)',
             mt: 1.25,
           },
@@ -214,7 +213,7 @@ export function ShipmentTable() {
                     sx={{
                       position: 'sticky',
                       left: 0,
-                      width: '100cqw',
+                      width: VISIBLE_WIDTH,
                       py: 6,
                       px: 2,
                       textAlign: 'center',

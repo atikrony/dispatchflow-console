@@ -24,6 +24,7 @@ import {
 } from '../../shipments/types';
 import { COLUMNS } from './columns';
 import { InlineSelect } from './InlineSelect';
+import { VISIBLE_WIDTH } from './useScrollEdges';
 
 interface ShipmentRowProps {
   trackingId: string;
@@ -176,7 +177,7 @@ export const ShipmentRow = memo(function ShipmentRow({
         >
           <Collapse in={isExpanded} unmountOnExit>
             {/* As wide as the visible part of the table, and stays put while it scrolls sideways. */}
-            <Box sx={{ position: 'sticky', left: 0, width: '100cqw', p: { xs: 1.5, sm: 2 } }}>
+            <Box sx={{ position: 'sticky', left: 0, width: VISIBLE_WIDTH, p: { xs: 1.5, sm: 2 } }}>
               <Box
                 sx={{
                   display: 'grid',
