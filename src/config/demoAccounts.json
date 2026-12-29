@@ -1,0 +1,10 @@
+{
+  "admin": {
+    "email": "admin@dispatch.demo",
+    "password": "Dispatch-Admin-26"
+  },
+  "driver": {
+    "email": "driver@dispatch.demo",
+    "password": "Dispatch-Driver-26"
+  }
+}

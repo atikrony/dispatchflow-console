@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0A4C95" />
+    <meta
+      name="description"
+      content="Dispatch console for last-mile delivery: assign parcels, sequence routes and record deliveries."
+    />
+    <title>DispatchFlow</title>
+    <style>
+      html {
+        background: #edf0f2;
+      }
+      html[data-color-scheme='dark'] {
+        background: #12181b;
+      }
+    </style>
+    <script>
+      // Applies the saved colour mode before the first paint, so dark mode never flashes light.
+      try {
+        if (localStorage.getItem('mui-mode') === 'dark') {
+          document.documentElement.dataset.colorScheme = 'dark';
+        }
+      } catch {
+        // Storage is blocked, so there is no saved mode.
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>DispatchFlow needs JavaScript to run.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
