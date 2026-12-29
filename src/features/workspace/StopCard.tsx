@@ -1,20 +1,20 @@
-import CheckCircleOutlined from '@mui/icons-material/CheckCircleOutlined';
 import ExpandMore from '@mui/icons-material/ExpandMore';
-import HighlightOff from '@mui/icons-material/HighlightOff';
-import PhoneOutlined from '@mui/icons-material/PhoneOutlined';
 import Replay from '@mui/icons-material/Replay';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
 import Collapse from '@mui/material/Collapse';
+import IconButton from '@mui/material/IconButton';
 import Link from '@mui/material/Link';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
+import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { useId, useState, type ReactNode } from 'react';
 import { TruncatedText } from '../../components/TruncatedText';
 import { formatAddress, formatMoney, formatName } from '../../lib/format';
+import { CodAmount } from '../shipments/components/CodAmount';
 import { ManifestTable } from '../shipments/components/ManifestTable';
-import { PriorityChip } from '../shipments/components/PriorityChip';
 import { StatusChip } from '../shipments/components/StatusChip';
 import type { Shipment } from '../shipments/types';
 
@@ -28,12 +28,23 @@ interface StopCardProps {
   onReopen: () => void;
 }
 
-const COD_LABEL = {
-  Unassigned: 'COD',
-  'Out for Delivery': 'Collect',
-  Delivered: 'Collected',
-  Failed: 'Not collected',
-} as const;
+/** White numbers stay readable on these in light and dark mode. */
+const MARKER_COLOR = { green: '#16A34A', red: '#DC2626' };
+
+const HANDLE_WIDTH = { xs: 32, sm: 44 };
+const BUTTON_HEIGHT = { xs: 38, md: 31 };
+
+/** A finished stop is tinted by its outcome; one still to visit is a plain card. */
+const outcomeOf = ({ status, codAmount, driverNote }: Shipment) => {
+  if (status === 'Delivered') {
+    return {
+      tint: 'green',
+      summary: `Delivered ✓ • COD Collected (${formatMoney(codAmount)})`,
+    } as const;
+  }
+  if (status === 'Failed') return { tint: 'red', summary: `Failed ✕ • ${driverNote}` } as const;
+  return null;
+};
 
 export function StopCard({
   shipment,
@@ -45,131 +56,211 @@ export function StopCard({
 }: StopCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const manifestId = useId();
-  const { recipient, status, trackingId } = shipment;
+  const { recipient, status, trackingId, priority, routeOrder } = shipment;
   const name = formatName(recipient);
-  const isActive = status === 'Out for Delivery';
+  const outcome = outcomeOf(shipment);
 
   return (
     <Paper
-      variant={isDragging ? 'elevation' : 'outlined'}
-      elevation={isDragging ? 8 : 0}
+      variant="outlined"
       component="article"
       aria-label={`${trackingId}, ${name}`}
       sx={{
-        display: 'flex',
-        minWidth: 0,
-        border: '1px solid',
+        overflow: 'hidden',
+        boxShadow: isDragging ? 8 : '0 1px 2px rgb(0 0 0 / 0.05)',
         borderColor: isDragging ? 'primary.main' : 'divider',
+        ...(outcome && {
+          bgcolor: `tint.${outcome.tint}.surface`,
+          borderColor: `tint.${outcome.tint}.edge`,
+          borderLeftWidth: 4,
+        }),
       }}
     >
-      {handle}
-      <Box sx={{ flex: 1, minWidth: 0, p: { xs: 1.5, sm: 2 }, pl: handle ? 0 : undefined }}>
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) auto' },
-            gap: { xs: 1.5, md: 3 },
-            alignItems: 'center',
-          }}
-        >
-          <Box sx={{ minWidth: 0 }}>
-            <Stack direction="row" sx={{ alignItems: 'baseline', gap: 1.5 }}>
-              <TruncatedText variant="h3" component="h3">
-                {name}
-              </TruncatedText>
-              <Typography variant="body2" color="textSecondary" noWrap sx={{ flexShrink: 0 }}>
-                {trackingId}
-              </Typography>
-            </Stack>
-            <TruncatedText variant="body1">{formatAddress(recipient.address)}</TruncatedText>
-            <Stack
-              direction="row"
-              sx={{ flexWrap: 'wrap', alignItems: 'center', columnGap: 2, rowGap: 0.25 }}
-            >
-              <Link
-                href={`tel:${recipient.phone.replace(/[^+\d]/g, '')}`}
-                variant="body2"
-                aria-label={`Call ${name} on ${recipient.phone}`}
-                sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
-              >
-                <PhoneOutlined fontSize="inherit" />
-                {recipient.phone}
-              </Link>
-              <TruncatedText variant="body2" color="textSecondary">
-                {recipient.company}
-              </TruncatedText>
-            </Stack>
-            <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 0.75, mt: 1 }}>
-              <PriorityChip priority={shipment.priority} />
-              <StatusChip status={status} note={shipment.driverNote} />
-            </Stack>
-          </Box>
-
-          <Stack
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: { xs: 'wrap', md: 'nowrap' },
+          alignItems: 'center',
+          columnGap: 1.75,
+          rowGap: 1.25,
+          minHeight: 70,
+          py: 1.25,
+          pr: 1.75,
+        }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center', flex: '1 1 0', minWidth: { xs: '100%', md: 0 } }}>
+          <Box
             sx={{
-              gap: 1,
-              alignItems: { xs: 'stretch', md: 'flex-end' },
+              width: HANDLE_WIDTH,
+              flexShrink: 0,
+              alignSelf: 'stretch',
+              display: 'grid',
+              // The coloured edge of a finished stop is 3px wider than a plain border.
+              ml: outcome ? '-3px' : 0,
             }}
           >
-            <Typography component="p" sx={{ typography: 'h2' }}>
-              <Typography component="span" variant="body2" color="textSecondary" sx={{ mr: 1 }}>
-                {COD_LABEL[status]}
-              </Typography>
-              {formatMoney(shipment.codAmount)}
-            </Typography>
-            <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
-              <Button
-                color="inherit"
-                onClick={() => setIsExpanded((expanded) => !expanded)}
-                aria-expanded={isExpanded}
-                aria-controls={manifestId}
-                endIcon={
-                  <ExpandMore
-                    sx={{
-                      transform: isExpanded ? 'rotate(180deg)' : 'none',
-                      transition: 'transform 150ms',
-                    }}
-                  />
-                }
-              >
-                Manifest ({shipment.items.length})
-              </Button>
-              {isActive ? (
-                <>
-                  <Button
-                    variant="outlined"
-                    color="error"
-                    startIcon={<HighlightOff />}
-                    onClick={onFail}
-                    sx={{ flexGrow: { xs: 1, md: 0 } }}
-                  >
-                    Mark failed
-                  </Button>
-                  <Button
-                    variant="contained"
-                    color="success"
-                    startIcon={<CheckCircleOutlined />}
-                    onClick={onDeliver}
-                    sx={{ flexGrow: { xs: 1, md: 0 } }}
-                  >
-                    Mark delivered
-                  </Button>
-                </>
+            {handle}
+          </Box>
+          <Box
+            aria-hidden
+            sx={{
+              display: 'grid',
+              placeItems: 'center',
+              width: 28,
+              height: 28,
+              flexShrink: 0,
+              mr: { xs: 1.25, sm: 1.75 },
+              borderRadius: '50%',
+              bgcolor: outcome ? MARKER_COLOR[outcome.tint] : 'brand.main',
+              color: '#fff',
+              fontSize: '0.75rem',
+              fontWeight: 500,
+            }}
+          >
+            {routeOrder}
+          </Box>
+          <Box sx={{ minWidth: 0, flex: 1 }}>
+            <Stack
+              direction="row"
+              sx={{ flexWrap: 'wrap', alignItems: 'center', columnGap: 1.25, rowGap: 0.25 }}
+            >
+              <TruncatedText variant="subtitle2" component="h3" sx={{ maxWidth: '100%' }}>
+                {`${trackingId} • ${name}`}
+              </TruncatedText>
+              {outcome ? (
+                <StatusChip status={status} />
               ) : (
-                <Button color="primary" startIcon={<Replay />} onClick={onReopen}>
-                  Put back on route
-                </Button>
+                <>
+                  <Chip
+                    size="small"
+                    variant="outlined"
+                    label={priority}
+                    sx={{ height: 21, bgcolor: 'background.default', borderColor: 'divider' }}
+                  />
+                  <Typography variant="subtitle2" component="p">
+                    COD: <CodAmount shipment={shipment} />
+                  </Typography>
+                </>
               )}
             </Stack>
-          </Stack>
+            <Stack
+              direction="row"
+              sx={{
+                flexWrap: { xs: 'wrap', sm: 'nowrap' },
+                columnGap: 0.5,
+                mt: 0.25,
+                color: 'text.secondary',
+                typography: 'body2',
+              }}
+            >
+              <TruncatedText>{formatAddress(recipient.address)}</TruncatedText>
+              {!outcome && (
+                <Box component="span" sx={{ flexShrink: 0 }}>
+                  <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+                    •{' '}
+                  </Box>
+                  Phone:{' '}
+                  <Link
+                    href={`tel:${recipient.phone.replace(/[^+\d]/g, '')}`}
+                    color="inherit"
+                    underline="hover"
+                    aria-label={`Call ${name} on ${recipient.phone}`}
+                  >
+                    {recipient.phone}
+                  </Link>
+                </Box>
+              )}
+            </Stack>
+          </Box>
         </Box>
 
-        <Collapse in={isExpanded} id={manifestId} unmountOnExit>
-          <Box sx={{ pt: 1.5 }}>
-            <ManifestTable shipment={shipment} />
-          </Box>
-        </Collapse>
+        <Stack
+          direction="row"
+          sx={{
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            gap: 1.25,
+            ml: 'auto',
+            pl: { xs: 1.75, md: 0 },
+            minWidth: 0,
+          }}
+        >
+          {outcome && (
+            <Typography
+              variant="body2"
+              sx={{ fontWeight: 500, color: `tint.${outcome.tint}.text`, overflowWrap: 'anywhere' }}
+            >
+              {outcome.summary}
+            </Typography>
+          )}
+          <Button
+            variant="outlined"
+            color="inherit"
+            onClick={() => setIsExpanded((expanded) => !expanded)}
+            aria-expanded={isExpanded}
+            aria-controls={manifestId}
+            endIcon={
+              <ExpandMore
+                sx={{
+                  transform: isExpanded ? 'rotate(180deg)' : 'none',
+                  transition: 'transform 150ms',
+                }}
+              />
+            }
+            sx={{ height: BUTTON_HEIGHT, px: 1.25, bgcolor: 'background.paper', borderColor: 'divider' }}
+          >
+            Manifest ({shipment.items.length})
+          </Button>
+          {outcome ? (
+            <Tooltip title="Put back on route">
+              <IconButton size="small" aria-label="Put back on route" onClick={onReopen}>
+                <Replay fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          ) : (
+            <>
+              <Button
+                variant="contained"
+                color="success"
+                onClick={onDeliver}
+                sx={{ height: BUTTON_HEIGHT, px: 1.75 }}
+              >
+                Deliver
+              </Button>
+              <Button
+                variant="outlined"
+                color="error"
+                onClick={onFail}
+                sx={{
+                  height: BUTTON_HEIGHT,
+                  minWidth: 0,
+                  px: 1.75,
+                  bgcolor: 'background.paper',
+                  borderColor: 'error.main',
+                }}
+              >
+                Fail
+              </Button>
+            </>
+          )}
+        </Stack>
       </Box>
+
+      <Collapse in={isExpanded} id={manifestId} unmountOnExit>
+        <Box
+          sx={{
+            pl: { xs: 1.75, sm: 10.25 },
+            pr: 1.75,
+            py: 1.75,
+            borderTop: '1px solid',
+            borderColor: 'divider',
+            bgcolor: 'background.default',
+          }}
+        >
+          <ManifestTable shipment={shipment} />
+        </Box>
+      </Collapse>
     </Paper>
   );
 }

@@ -1,9 +1,9 @@
+import LocalShipping from '@mui/icons-material/LocalShipping';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import ButtonBase from '@mui/material/ButtonBase';
 import Grid from '@mui/material/Grid';
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
@@ -12,17 +12,14 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { BrandMark } from '../../components/BrandMark';
 import { ADMIN_ACCOUNT, DRIVER_ACCOUNT } from '../../config/accounts';
 import { isFirebaseConfigured } from '../../config/env';
-import { signPlate } from '../../theme/signPlate';
-import { SIGN_BLUE, SIGN_GREEN } from '../../theme/theme';
 import { signIn } from './authService';
 import { validateCredentials, type CredentialErrors } from './validateCredentials';
 
 const DEMO_ACCOUNTS = [
-  { title: 'Dispatch manager', color: SIGN_BLUE, account: ADMIN_ACCOUNT },
-  { title: 'Delivery driver', color: SIGN_GREEN, account: DRIVER_ACCOUNT },
+  { title: 'Admin: Dispatch Manager', account: ADMIN_ACCOUNT },
+  { title: 'Normal User: Delivery Driver', account: DRIVER_ACCOUNT },
 ];
 
 export function LoginPage() {
@@ -74,32 +71,19 @@ export function LoginPage() {
       component="main"
       sx={{ display: 'grid', placeItems: 'center', minHeight: '100dvh', p: { xs: 2, sm: 3 } }}
     >
-      <Box sx={{ width: '100%', maxWidth: 440 }}>
-        <Box sx={{ ...signPlate(SIGN_BLUE), px: 3, py: 2.5 }}>
-          <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-            <BrandMark sx={{ fontSize: 44 }} />
-            <div>
-              <Typography variant="h1">DispatchFlow</Typography>
-              <Typography variant="body2">Parcel dispatch and delivery routes</Typography>
-            </div>
-          </Stack>
-        </Box>
+      <Paper elevation={2} sx={{ width: '100%', maxWidth: 440, overflow: 'hidden' }}>
+        <Stack
+          direction="row"
+          spacing={1.5}
+          sx={{ alignItems: 'center', px: { xs: 2.5, sm: 4 }, py: 2, bgcolor: 'brand.main', color: '#fff' }}
+        >
+          <LocalShipping />
+          <Typography variant="h1">DispatchFlow Console</Typography>
+        </Stack>
 
-        {/* The two posts that hold the sign above the card. */}
-        <Box
-          aria-hidden
-          sx={{
-            height: 20,
-            mx: 6,
-            borderInline: '6px solid',
-            borderColor: 'text.secondary',
-            opacity: 0.55,
-          }}
-        />
-
-        <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 3.5 } }}>
+        <Box sx={{ px: { xs: 2.5, sm: 4 }, py: 3.5 }}>
           <Stack component="form" noValidate spacing={2.5} onSubmit={(e) => void handleSubmit(e)}>
-            <Typography variant="h2" component="h2">
+            <Typography variant="h2" sx={{ fontSize: '1.25rem' }}>
               Sign in
             </Typography>
 
@@ -168,33 +152,31 @@ export function LoginPage() {
           </Stack>
 
           <Typography variant="subtitle2" component="h3" sx={{ mt: 3.5, mb: 1.25 }}>
-            Fill demo credentials
+            Fill Demo Credentials
           </Typography>
           <Grid container spacing={1.25}>
-            {DEMO_ACCOUNTS.map(({ title, color, account }) => (
+            {DEMO_ACCOUNTS.map(({ title, account }) => (
               <Grid key={account.email} size={{ xs: 12, sm: 6 }}>
-                <ButtonBase
-                  onClick={() => fillDemoCredentials(account)}
+                <Button
+                  variant="outlined"
+                  fullWidth
                   disabled={isSubmitting}
-                  sx={{
-                    ...signPlate(color),
-                    display: 'block',
-                    width: '100%',
-                    textAlign: 'left',
-                    px: 2,
-                    py: 1.5,
-                    transition: 'filter 120ms',
-                    '&:hover': { filter: 'brightness(1.15)' },
-                    '&.Mui-focusVisible': { outline: '3px solid', outlineColor: 'sign.marker' },
-                  }}
+                  onClick={() => fillDemoCredentials(account)}
+                  sx={{ display: 'block', px: 1.25, py: 1, textAlign: 'left' }}
                 >
-                  <Typography variant="h3" component="span" sx={{ display: 'block' }}>
+                  <Box component="span" sx={{ display: 'block', fontSize: '0.75rem' }}>
                     {title}
-                  </Typography>
-                  <Typography variant="caption" component="span" noWrap sx={{ display: 'block' }}>
+                  </Box>
+                  <Typography
+                    variant="caption"
+                    component="span"
+                    color="textSecondary"
+                    noWrap
+                    sx={{ display: 'block' }}
+                  >
                     {account.email}
                   </Typography>
-                </ButtonBase>
+                </Button>
               </Grid>
             ))}
           </Grid>
@@ -202,8 +184,8 @@ export function LoginPage() {
             Sessions are kept per tab. Open a second tab to run both roles side by side and watch
             changes sync.
           </Typography>
-        </Paper>
-      </Box>
+        </Box>
+      </Paper>
     </Box>
   );
 }

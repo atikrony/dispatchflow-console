@@ -24,7 +24,6 @@ import {
   selectPoolIds,
   selectQueueIds,
   selectShipmentById,
-  selectStatusCounts,
 } from '../../shipments/selectors';
 import {
   routeReordered,
@@ -63,7 +62,6 @@ export function DispatchBoard() {
   const dispatch = useAppDispatch();
   const notify = useNotify();
   const driver = useAppSelector(selectDriver);
-  const counts = useAppSelector(selectStatusCounts);
   const storedPoolIds = useAppSelector(selectPoolIds);
   const storedQueueIds = useAppSelector(selectQueueIds);
   const [drag, setDrag] = useState<DragPreview | null>(null);
@@ -162,8 +160,6 @@ export function DispatchBoard() {
     onDragCancel: ({ active }) => `Move cancelled. ${active.id} is back where it was.`,
   };
 
-  const finishedSummary = `${counts.Delivered} delivered, ${counts.Failed} failed`;
-
   return (
     <DndContext
       sensors={sensors}
@@ -181,15 +177,13 @@ export function DispatchBoard() {
         },
       }}
     >
-      <Grid container spacing={2}>
+      <Grid container spacing={2.5}>
         <BoardColumn
           id="pool"
-          title="Unassigned shipments pool"
-          subtitle="Waiting for a driver"
+          title="Unassigned Shipments Pool (DummyJSON)"
           count={poolIds.length}
           emptyText="Every parcel has a driver. Drag one back here to unassign it."
           isTarget={drag?.source === 'queue' && drag.target === 'pool'}
-          isDragActive={drag !== null}
         >
           <SortableContext items={poolIds} strategy={keepInPlace}>
             {poolIds.map((id) => (
@@ -200,22 +194,14 @@ export function DispatchBoard() {
 
         <BoardColumn
           id="queue"
-          title="Active driver queue"
-          subtitle={`${driver.email} (${finishedSummary})`}
+          title={`Active Driver Queue (${driver.email})`}
           count={queueIds.length}
           emptyText="No parcels out for delivery. Drag one here from the pool to assign it."
           isTarget={drag?.target === 'queue'}
-          isDragActive={drag !== null}
         >
           <SortableContext items={queueIds} strategy={verticalListSortingStrategy}>
-            {queueIds.map((id, index) => (
-              <SortableParcel
-                key={id}
-                trackingId={id}
-                columnId="queue"
-                position={index + 1}
-                onMove={handleMove}
-              />
+            {queueIds.map((id) => (
+              <SortableParcel key={id} trackingId={id} columnId="queue" onMove={handleMove} />
             ))}
           </SortableContext>
         </BoardColumn>

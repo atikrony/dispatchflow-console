@@ -7,6 +7,11 @@ import type { SortKey } from './tableFiltersSlice';
 
 export const selectTableFilters = (state: RootState) => state.tableFilters;
 
+export const selectHasActiveFilters = (state: RootState) => {
+  const { search, statuses, priorities, cities } = selectTableFilters(state);
+  return search !== '' || statuses.length + priorities.length + cities.length > 0;
+};
+
 const fullName = ({ recipient }: Shipment) => `${recipient.firstName} ${recipient.lastName}`;
 
 const COMPARATORS: Record<SortKey, (a: Shipment, b: Shipment) => number> = {
@@ -25,6 +30,7 @@ export const selectVisibleShipmentIds = createSelector(
   (shipments, { search, statuses, priorities, cities, sortKey, sortDirection }) => {
     const query = search.trim().replace(/\s+/g, ' ').toLowerCase();
     const direction = sortDirection === 'asc' ? 1 : -1;
+    const compare = COMPARATORS[sortKey ?? 'trackingId'];
     return shipments
       .filter(
         (s) =>
@@ -35,7 +41,7 @@ export const selectVisibleShipmentIds = createSelector(
           (priorities.length === 0 || priorities.includes(s.priority)) &&
           (cities.length === 0 || cities.includes(s.recipient.address.city)),
       )
-      .sort((a, b) => direction * COMPARATORS[sortKey](a, b) || COMPARATORS.trackingId(a, b))
+      .sort((a, b) => direction * compare(a, b) || COMPARATORS.trackingId(a, b))
       .map((s) => s.trackingId);
   },
   { memoizeOptions: { resultEqualityCheck: shallowEqual } },

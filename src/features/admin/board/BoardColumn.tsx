@@ -5,29 +5,24 @@ import Grid from '@mui/material/Grid';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import { useId, type ReactNode } from 'react';
-import { signPlate } from '../../../theme/signPlate';
 import type { ColumnId } from './boardDrag';
 
 interface BoardColumnProps {
   id: ColumnId;
   title: string;
-  subtitle: string;
   count: number;
   emptyText: string;
   /** A parcel is being dragged and would land here. */
   isTarget: boolean;
-  isDragActive: boolean;
   children: ReactNode;
 }
 
 export function BoardColumn({
   id,
   title,
-  subtitle,
   count,
   emptyText,
   isTarget,
-  isDragActive,
   children,
 }: BoardColumnProps) {
   const { setNodeRef } = useDroppable({ id });
@@ -40,48 +35,39 @@ export function BoardColumn({
         ref={setNodeRef}
         component="section"
         aria-labelledby={headingId}
-        variant="outlined"
-        sx={{ display: 'flex', flexDirection: 'column', height: 436, p: 1 }}
+        elevation={1}
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          // Taller windows show more parcels at once; the table stays in view below.
+          height: 'clamp(290px, 38vh, 440px)',
+          p: 1.75,
+        }}
       >
-        <Box
-          sx={[
-            { display: 'flex', alignItems: 'center', gap: 1.5, px: 2, py: 1.25, flexShrink: 0 },
-            isQueue
-              ? signPlate()
-              : {
-                  outline: '1.5px solid',
-                  outlineColor: 'text.secondary',
-                  outlineOffset: '-1.5px',
-                  borderRadius: 1.5,
-                },
-          ]}
-        >
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography variant="h2" component="h3" id={headingId} noWrap>
-              {title}
-            </Typography>
-            <Typography variant="body2" color={isQueue ? 'inherit' : 'textSecondary'}>
-              {subtitle}
-            </Typography>
-          </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.75, flexShrink: 0 }}>
+          <Typography variant="h3" id={headingId} sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+            {title}
+          </Typography>
           <Chip
             label={count}
+            size="small"
             aria-label={`${count} parcels`}
-            sx={isQueue ? { bgcolor: 'sign.marker', color: 'sign.onMarker' } : undefined}
+            sx={{ height: 21, minWidth: 21, flexShrink: 0, '& .MuiChip-label': { px: 0.75 } }}
           />
         </Box>
         <Box
           sx={{
             flex: 1,
             minHeight: 0,
-            mt: 1,
-            p: 1,
             overflowY: 'auto',
+            scrollbarWidth: 'thin',
             borderRadius: 1,
             border: '2px dashed',
-            borderColor: isTarget ? 'primary.main' : isDragActive ? 'divider' : 'transparent',
-            bgcolor: isTarget ? 'action.hover' : 'transparent',
+            borderColor: isQueue || isTarget ? 'tint.blue.edge' : 'transparent',
+            bgcolor: isTarget ? 'tint.blue.fill' : isQueue ? 'tint.blue.surface' : 'transparent',
             transition: 'background-color 120ms, border-color 120ms',
+            // The pool has no visible frame, so its cards line up with the heading instead.
+            ...(isQueue ? { px: 1.25, py: 1.75 } : { p: 0.5, mx: '-6px', mb: '-6px' }),
           }}
         >
           {count === 0 ? (
@@ -93,7 +79,14 @@ export function BoardColumn({
           ) : (
             <Box
               component="ul"
-              sx={{ display: 'grid', gap: 1, listStyle: 'none', p: 0, m: 0, '& > li': { minWidth: 0 } }}
+              sx={{
+                display: 'grid',
+                gap: '7px',
+                listStyle: 'none',
+                p: 0,
+                m: 0,
+                '& > li': { minWidth: 0 },
+              }}
             >
               {children}
             </Box>

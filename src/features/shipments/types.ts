@@ -6,7 +6,7 @@ export const SHIPMENT_STATUSES = [
 ] as const;
 export type ShipmentStatus = (typeof SHIPMENT_STATUSES)[number];
 
-export const SHIPMENT_PRIORITIES = ['Standard', 'Express', 'Fragile'] as const;
+export const SHIPMENT_PRIORITIES = ['Express', 'Standard', 'Fragile'] as const;
 export type ShipmentPriority = (typeof SHIPMENT_PRIORITIES)[number];
 
 export interface Address {

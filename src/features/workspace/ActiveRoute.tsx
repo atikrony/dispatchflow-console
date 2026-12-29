@@ -24,8 +24,8 @@ import { formatName } from '../../lib/format';
 import { leadingEdgeCollision, stepThroughList } from '../../lib/verticalSorting';
 import { selectShipmentById } from '../shipments/selectors';
 import { routeReordered } from '../shipments/shipmentsSlice';
-import { RouteLine, RouteStop } from './RouteStop';
 import { StopCard } from './StopCard';
+import { STOP_LIST } from './stopList';
 import type { StopActions } from './useStopActions';
 
 interface ActiveRouteProps {
@@ -78,11 +78,11 @@ export function ActiveRoute({ driverId, stopIds, actions }: ActiveRouteProps) {
       }}
     >
       <SortableContext items={stopIds} strategy={verticalListSortingStrategy}>
-        <RouteLine label="Stops still to visit">
-          {stopIds.map((id, index) => (
-            <SortableStop key={id} trackingId={id} isNext={index === 0} actions={actions} />
+        <Box component="ol" aria-label="Stops still to visit" sx={STOP_LIST}>
+          {stopIds.map((id) => (
+            <SortableStop key={id} trackingId={id} actions={actions} />
           ))}
-        </RouteLine>
+        </Box>
       </SortableContext>
     </DndContext>
   );
@@ -90,11 +90,9 @@ export function ActiveRoute({ driverId, stopIds, actions }: ActiveRouteProps) {
 
 const SortableStop = memo(function SortableStop({
   trackingId,
-  isNext,
   actions,
 }: {
   trackingId: string;
-  isNext: boolean;
   actions: StopActions;
 }) {
   const shipment = useAppSelector((state) => selectShipmentById(state, trackingId));
@@ -117,34 +115,31 @@ const SortableStop = memo(function SortableStop({
       style={{ transform: CSS.Translate.toString(transform), transition }}
       sx={{ position: 'relative', zIndex: isDragging ? 1 : 'auto' }}
     >
-      <RouteStop status={shipment.status} position={shipment.routeOrder} isNext={isNext}>
-        <StopCard
-          shipment={shipment}
-          isDragging={isDragging}
-          onDeliver={() => actions.deliver(trackingId)}
-          onFail={() => actions.fail(trackingId)}
-          onReopen={() => actions.reopen(trackingId)}
-          handle={
-            <ButtonBase
-              ref={setActivatorNodeRef}
-              {...attributes}
-              {...listeners}
-              aria-label={`Move ${trackingId}, ${formatName(shipment.recipient)}, stop ${shipment.routeOrder}`}
-              sx={{
-                width: { xs: 36, sm: 44 },
-                flexShrink: 0,
-                color: 'text.secondary',
-                cursor: isDragging ? 'grabbing' : 'grab',
-                touchAction: 'none',
-                borderRadius: 1,
-                '&:hover': { color: 'text.primary', bgcolor: 'action.hover' },
-              }}
-            >
-              <DragIndicator />
-            </ButtonBase>
-          }
-        />
-      </RouteStop>
+      <StopCard
+        shipment={shipment}
+        isDragging={isDragging}
+        onDeliver={() => actions.deliver(trackingId)}
+        onFail={() => actions.fail(trackingId)}
+        onReopen={() => actions.reopen(trackingId)}
+        handle={
+          <ButtonBase
+            ref={setActivatorNodeRef}
+            {...attributes}
+            {...listeners}
+            aria-label={`Move ${trackingId}, ${formatName(shipment.recipient)}, stop ${shipment.routeOrder}`}
+            sx={{
+              minHeight: 44,
+              color: 'text.secondary',
+              cursor: isDragging ? 'grabbing' : 'grab',
+              touchAction: 'none',
+              borderRadius: 1,
+              '&:hover': { color: 'text.primary' },
+            }}
+          >
+            <DragIndicator sx={{ fontSize: 20 }} />
+          </ButtonBase>
+        }
+      />
     </Box>
   );
 });

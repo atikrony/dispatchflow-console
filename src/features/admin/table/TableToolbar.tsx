@@ -12,7 +12,12 @@ import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { selectCities, selectShipmentCount } from '../../shipments/selectors';
 import { SHIPMENT_PRIORITIES, SHIPMENT_STATUSES } from '../../shipments/types';
 import { MultiSelectFilter } from './MultiSelectFilter';
-import { selectTableFilters, selectVisibleShipmentIds } from './selectors';
+import {
+  selectHasActiveFilters,
+  selectTableFilters,
+  selectVisibleShipmentIds,
+} from './selectors';
+import { TableOptionsMenu } from './TableOptionsMenu';
 import {
   citiesChanged,
   filtersCleared,
@@ -20,6 +25,15 @@ import {
   searchChanged,
   statusesChanged,
 } from './tableFiltersSlice';
+
+/** Keeps the row count available to screen readers while there is nothing to show. */
+const SCREEN_READER_ONLY = {
+  position: 'absolute',
+  width: '1px',
+  height: '1px',
+  overflow: 'hidden',
+  clipPath: 'inset(50%)',
+};
 
 const without = <T,>(values: T[], removed: T) => values.filter((value) => value !== removed);
 
@@ -29,6 +43,7 @@ export function TableToolbar() {
   const allCities = useAppSelector(selectCities);
   const total = useAppSelector(selectShipmentCount);
   const visible = useAppSelector((state) => selectVisibleShipmentIds(state).length);
+  const hasActiveFilters = useAppSelector(selectHasActiveFilters);
 
   const activeFilters = [
     ...statuses.map((value) => ({
@@ -46,17 +61,22 @@ export function TableToolbar() {
   ];
 
   return (
-    <Stack spacing={1.5} sx={{ p: 2 }}>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
+    <>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5, px: 1.75 }}>
         <TextField
           size="small"
-          label="Search tracking ID or recipient"
+          placeholder="Search"
           value={search}
           onChange={(event) => dispatch(searchChanged(event.target.value))}
-          sx={{ flex: '1 1 280px', maxWidth: { md: 380 } }}
+          sx={{ flex: { xs: '1 1 100%', md: '0 1 364px' }, mr: { md: 'auto' } }}
           slotProps={{
-            htmlInput: { type: 'search', sx: { '&::-webkit-search-cancel-button': { display: 'none' } } },
+            htmlInput: {
+              type: 'search',
+              'aria-label': 'Search tracking ID or recipient',
+              sx: { '&::-webkit-search-cancel-button': { display: 'none' } },
+            },
             input: {
+              sx: { height: 34, pl: 1.25, fontSize: '0.8438rem' },
               startAdornment: (
                 <InputAdornment position="start">
                   <Search fontSize="small" />
@@ -95,10 +115,15 @@ export function TableToolbar() {
           selected={cities}
           onChange={(values) => dispatch(citiesChanged(values))}
         />
+        <TableOptionsMenu />
       </Box>
       <Stack
         direction="row"
-        sx={{ flexWrap: 'wrap', alignItems: 'center', gap: 1, minHeight: 32 }}
+        sx={
+          hasActiveFilters
+            ? { flexWrap: 'wrap', alignItems: 'center', gap: 1, px: 1.75, pt: 1.25 }
+            : SCREEN_READER_ONLY
+        }
       >
         <Typography variant="body2" color="textSecondary" role="status" sx={{ mr: 0.5 }}>
           Showing {visible} of {total} shipments
@@ -106,12 +131,12 @@ export function TableToolbar() {
         {activeFilters.map(({ value, remove }) => (
           <Chip key={value} size="small" label={value} onDelete={remove} />
         ))}
-        {(activeFilters.length > 0 || search) && (
+        {hasActiveFilters && (
           <Button size="small" onClick={() => dispatch(filtersCleared())}>
             Clear filters
           </Button>
         )}
       </Stack>
-    </Stack>
+    </>
   );
 }

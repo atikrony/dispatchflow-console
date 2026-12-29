@@ -1,10 +1,8 @@
-import ExpandMore from '@mui/icons-material/ExpandMore';
-import PersonAddAlt from '@mui/icons-material/PersonAddAlt';
-import PersonRemove from '@mui/icons-material/PersonRemove';
+import PushPin from '@mui/icons-material/PushPin';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Collapse from '@mui/material/Collapse';
-import IconButton from '@mui/material/IconButton';
+import Link from '@mui/material/Link';
 import TableCell from '@mui/material/TableCell';
 import TableRow from '@mui/material/TableRow';
 import Tooltip from '@mui/material/Tooltip';
@@ -12,9 +10,9 @@ import Typography from '@mui/material/Typography';
 import { memo } from 'react';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { TruncatedText } from '../../../components/TruncatedText';
-import { formatAddress, formatMoney, formatName, pluralize } from '../../../lib/format';
+import { formatAddress, formatName, pluralize } from '../../../lib/format';
+import { CodAmount } from '../../shipments/components/CodAmount';
 import { ManifestTable } from '../../shipments/components/ManifestTable';
-import { PriorityChip } from '../../shipments/components/PriorityChip';
 import { StatusChip } from '../../shipments/components/StatusChip';
 import { selectShipmentById } from '../../shipments/selectors';
 import { priorityChanged } from '../../shipments/shipmentsSlice';
@@ -36,7 +34,7 @@ interface ShipmentRowProps {
 
 const PRIORITY_OPTIONS = SHIPMENT_PRIORITIES.map((priority) => ({
   value: priority,
-  content: <PriorityChip priority={priority} />,
+  content: priority,
 }));
 
 /** A parcel nobody carries cannot have a delivery outcome. */
@@ -49,7 +47,7 @@ const statusOptions = (shipment: Shipment) =>
       disabled: needsDriver,
       content: (
         <>
-          <StatusChip status={status} />
+          {status}
           {needsDriver && (
             <Typography variant="caption" sx={{ ml: 1 }}>
               Assign it first
@@ -72,22 +70,37 @@ export const ShipmentRow = memo(function ShipmentRow({
 
   const { recipient, items, status, driverNote } = shipment;
   const detailsId = `details-${trackingId}`;
-  const isUnassigned = shipment.assignedDriverId === null;
-  const assignLabel = isUnassigned
-    ? `Assign ${trackingId} to the driver`
-    : `Return ${trackingId} to the pool`;
 
   return (
     <>
       <TableRow hover className="shipment-row">
-        <TableCell component="th" scope="row" className="pin-left" sx={{ fontWeight: 600 }}>
-          {trackingId}
+        <TableCell component="th" scope="row" className="pin-left">
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75 }}>
+            {/* Marks the column that stays in view while the table scrolls sideways. */}
+            <PushPin color="primary" sx={{ fontSize: 18 }} />
+            <Link
+              component="button"
+              variant="inherit"
+              underline="always"
+              aria-expanded={isExpanded}
+              aria-controls={detailsId}
+              onClick={() => onToggle(trackingId)}
+              sx={{ fontWeight: 400 }}
+            >
+              {trackingId}
+            </Link>
+          </Box>
         </TableCell>
         <TableCell>
-          <TruncatedText sx={{ fontWeight: 600 }}>{formatName(recipient)}</TruncatedText>
-          <TruncatedText variant="caption" color="textSecondary" sx={{ display: 'block' }}>
-            {recipient.company}
-          </TruncatedText>
+          <Tooltip
+            describeChild
+            placement="bottom-start"
+            title={`${formatName(recipient)}, ${recipient.company}`}
+          >
+            <Typography variant="inherit" noWrap>
+              {formatName(recipient)}
+            </Typography>
+          </Tooltip>
         </TableCell>
         <TableCell>
           <TruncatedText>{recipient.phone}</TruncatedText>
@@ -119,20 +132,22 @@ export const ShipmentRow = memo(function ShipmentRow({
             </Typography>
           </Tooltip>
         </TableCell>
-        <TableCell align="right" sx={{ whiteSpace: 'nowrap', fontWeight: 600 }}>
-          {formatMoney(shipment.codAmount)}
+        <TableCell sx={{ whiteSpace: 'nowrap' }}>
+          <CodAmount shipment={shipment} />
         </TableCell>
         <TableCell>
           <InlineSelect
+            look="box"
             label={`Priority of ${trackingId}`}
             value={shipment.priority}
             options={PRIORITY_OPTIONS}
-            display={<PriorityChip priority={shipment.priority} />}
+            display={shipment.priority}
             onChange={(priority) => dispatch(priorityChanged({ trackingId, priority }))}
           />
         </TableCell>
         <TableCell>
           <InlineSelect
+            look="chip"
             label={`Status of ${trackingId}`}
             value={status}
             options={statusOptions(shipment)}
@@ -141,41 +156,17 @@ export const ShipmentRow = memo(function ShipmentRow({
           />
         </TableCell>
         <TableCell className="pin-right">
-          <Box sx={{ display: 'flex', alignItems: 'center', ml: -0.5 }}>
-            <Button
-              size="small"
-              onClick={() => onToggle(trackingId)}
-              aria-expanded={isExpanded}
-              aria-controls={detailsId}
-              aria-label={`Manifest of ${trackingId}`}
-              endIcon={
-                <ExpandMore
-                  sx={{
-                    transform: isExpanded ? 'rotate(180deg)' : 'none',
-                    transition: 'transform 150ms',
-                  }}
-                />
-              }
-            >
-              Manifest
-            </Button>
-            <Tooltip title={assignLabel}>
-              <IconButton
-                size="small"
-                color="primary"
-                aria-label={assignLabel}
-                onClick={() =>
-                  onStatusChange(trackingId, isUnassigned ? 'Out for Delivery' : 'Unassigned')
-                }
-              >
-                {isUnassigned ? (
-                  <PersonAddAlt fontSize="small" />
-                ) : (
-                  <PersonRemove fontSize="small" />
-                )}
-              </IconButton>
-            </Tooltip>
-          </Box>
+          <Button
+            size="small"
+            variant="outlined"
+            aria-label={`${isExpanded ? 'Hide' : 'View'} Cart of ${trackingId}`}
+            aria-expanded={isExpanded}
+            aria-controls={detailsId}
+            onClick={() => onToggle(trackingId)}
+            sx={{ height: 26, px: 1, fontSize: '0.7188rem' }}
+          >
+            {isExpanded ? 'Hide Cart' : 'View Cart'}
+          </Button>
         </TableCell>
       </TableRow>
       <TableRow id={detailsId}>
@@ -194,7 +185,7 @@ export const ShipmentRow = memo(function ShipmentRow({
                 }}
               >
                 <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-                  <Typography variant="h3" component="p">
+                  <Typography variant="subtitle2" component="p">
                     {formatName(recipient)}
                   </Typography>
                   <Typography variant="body2">{recipient.company}</Typography>

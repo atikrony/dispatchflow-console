@@ -1,17 +1,12 @@
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
-import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 import { useId, useState, type FormEvent } from 'react';
-import { formatName } from '../../../lib/format';
 import type { Shipment } from '../types';
 
-const COMMON_REASONS = ['Customer unavailable', 'Gate locked', 'Wrong address', 'Parcel refused'];
 const MAX_LENGTH = 120;
 
 interface FailureDialogProps {
@@ -21,6 +16,7 @@ interface FailureDialogProps {
   onSave: (reason: string) => void;
 }
 
+/** Opens in the bottom right corner without dimming the page, so the route stays readable. */
 export function FailureDialog({ shipment, onCancel, onSave }: FailureDialogProps) {
   const titleId = useId();
   // Keeps the last stop on screen while the closing animation runs.
@@ -32,10 +28,18 @@ export function FailureDialog({ shipment, onCancel, onSave }: FailureDialogProps
       open={shipment !== null}
       onClose={onCancel}
       aria-labelledby={titleId}
-      maxWidth="xs"
-      fullWidth
+      slotProps={{
+        backdrop: { invisible: true },
+        container: { sx: { alignItems: 'flex-end', justifyContent: 'flex-end' } },
+        paper: {
+          elevation: 8,
+          sx: { width: { xs: '100%', sm: 302 }, m: { xs: 1.5, sm: 1.75 }, borderRadius: '8px' },
+        },
+      }}
     >
-      <DialogTitle id={titleId}>Report failed delivery</DialogTitle>
+      <DialogTitle id={titleId} sx={{ px: 1.75, pt: 1.75, pb: 1.25 }}>
+        Report Failed Delivery ({shown?.trackingId})
+      </DialogTitle>
       {shown && (
         <FailureForm
           key={shown.trackingId}
@@ -65,46 +69,36 @@ function FailureForm({
 
   return (
     <form noValidate onSubmit={handleSubmit}>
-      <DialogContent sx={{ pt: 0 }}>
-        <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
-          {shipment.trackingId} for {formatName(shipment.recipient)}
-        </Typography>
-        <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1, mb: 2 }}>
-          {COMMON_REASONS.map((common) => (
-            <Chip
-              key={common}
-              label={common}
-              variant={reason === common ? 'filled' : 'outlined'}
-              color={reason === common ? 'primary' : 'default'}
-              aria-pressed={reason === common}
-              onClick={() => setReason(common)}
-            />
-          ))}
-        </Stack>
+      <DialogContent sx={{ px: 1.75, py: 0 }}>
         <TextField
-          label="What happened?"
+          placeholder="Reason for delivery failure (e.g. customer unavailable, gate locked...)"
           value={reason}
           onChange={(event) => setReason(event.target.value)}
           error={isMissing}
-          helperText={
-            isMissing
-              ? 'Pick a reason or write one, so dispatch knows what happened.'
-              : `${reason.length} of ${MAX_LENGTH} characters`
-          }
-          slotProps={{ htmlInput: { maxLength: MAX_LENGTH } }}
+          helperText={isMissing && 'Write a reason, so dispatch knows what happened.'}
+          slotProps={{
+            htmlInput: { maxLength: MAX_LENGTH, 'aria-label': 'Reason for delivery failure' },
+            input: { sx: { px: 1.25, py: 1, fontSize: '0.75rem', lineHeight: 1.5 } },
+          }}
           multiline
           minRows={2}
+          maxRows={5}
           required
           fullWidth
           autoFocus
         />
       </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2.5 }}>
-        <Button color="inherit" onClick={onCancel}>
+      <DialogActions sx={{ px: 1.75, py: 1.5 }}>
+        <Button
+          variant="outlined"
+          color="inherit"
+          onClick={onCancel}
+          sx={{ borderColor: 'divider' }}
+        >
           Cancel
         </Button>
         <Button type="submit" variant="contained" color="error">
-          Save failure note
+          Save Failure Note
         </Button>
       </DialogActions>
     </form>

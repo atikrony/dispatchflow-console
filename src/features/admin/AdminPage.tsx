@@ -1,48 +1,32 @@
 import Box from '@mui/material/Box';
-import Container from '@mui/material/Container';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import { PageBanner } from '../../components/PageBanner';
+import { PAGE_GUTTER } from '../../theme/layout';
 import { ShipmentGate } from '../shipments/components/ShipmentGate';
 import { DispatchBoard } from './board/DispatchBoard';
-import { ResetDataButton } from './ResetDataButton';
+import { BOARD_HEADING_ID, HEADING_SCROLL_MARGIN } from './sections';
 import { ShipmentTable } from './table/ShipmentTable';
 
 export default function AdminPage() {
   return (
-    <Container maxWidth={false} sx={{ maxWidth: 1840, py: { xs: 2, sm: 3 } }}>
+    <Stack spacing={2.5} sx={{ maxWidth: 1920, mx: 'auto', px: PAGE_GUTTER, py: 2.5 }}>
+      <PageBanner>
+        Dispatcher Control Center • Assign shipments and monitor last-mile operations.
+      </PageBanner>
       <ShipmentGate>
-        <Stack spacing={4}>
-          <Box component="section" aria-labelledby="board-heading">
-            <Box
-              sx={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                columnGap: 2,
-                mb: 1.5,
-              }}
-            >
-              <div>
-                <Typography variant="h1" id="board-heading">
-                  Dispatch board
-                </Typography>
-                <Typography color="textSecondary">
-                  Drag a parcel into the queue to send it out for delivery.
-                </Typography>
-              </div>
-              <ResetDataButton />
-            </Box>
-            <DispatchBoard />
-          </Box>
-          <Box component="section" aria-labelledby="table-heading">
-            <Typography variant="h1" component="h2" id="table-heading" sx={{ mb: 1.5 }}>
-              Master shipment table
-            </Typography>
-            <ShipmentTable />
-          </Box>
-        </Stack>
+        <Box component="section" aria-labelledby={BOARD_HEADING_ID}>
+          <Typography
+            variant="h2"
+            id={BOARD_HEADING_ID}
+            sx={{ mb: 2, scrollMarginTop: HEADING_SCROLL_MARGIN }}
+          >
+            Split-Screen Drag-and-Drop Dispatch Board
+          </Typography>
+          <DispatchBoard />
+        </Box>
+        <ShipmentTable />
       </ShipmentGate>
-    </Container>
+    </Stack>
   );
 }

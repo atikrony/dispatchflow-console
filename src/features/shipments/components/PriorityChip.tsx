@@ -1,30 +1,17 @@
-import Bolt from '@mui/icons-material/Bolt';
-import WineBarOutlined from '@mui/icons-material/WineBarOutlined';
 import Chip from '@mui/material/Chip';
 import type { ShipmentPriority } from '../types';
 
+/** Fragile parcels stand out, because they are the ones that need different handling. */
 export function PriorityChip({ priority }: { priority: ShipmentPriority }) {
-  switch (priority) {
-    case 'Express':
-      return (
-        <Chip
-          size="small"
-          icon={<Bolt color="inherit" />}
-          label="Express"
-          sx={{ bgcolor: 'sign.marker', color: 'sign.onMarker' }}
-        />
-      );
-    case 'Fragile':
-      return (
-        <Chip
-          size="small"
-          variant="outlined"
-          color="warning"
-          icon={<WineBarOutlined />}
-          label="Fragile"
-        />
-      );
-    case 'Standard':
-      return <Chip size="small" label="Standard" />;
-  }
+  return (
+    <Chip
+      size="small"
+      label={priority}
+      sx={
+        priority === 'Fragile'
+          ? { bgcolor: 'tint.amber.surface', color: 'tint.amber.text' }
+          : undefined
+      }
+    />
+  );
 }

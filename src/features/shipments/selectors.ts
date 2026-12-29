@@ -3,7 +3,7 @@ import { shallowEqual } from 'react-redux';
 import type { RootState } from '../../app/store';
 import { selectUser } from '../auth/authSlice';
 import { shipmentsAdapter } from './shipmentsSlice';
-import type { Shipment, ShipmentStatus } from './types';
+import type { Shipment } from './types';
 
 const adapterSelectors = shipmentsAdapter.getSelectors(
   (state: RootState) => state.shipments.shipments,
@@ -39,17 +39,6 @@ export const selectQueueIds = createSelector(
   stableIds,
 );
 
-export const selectStatusCounts = createSelector([selectAllShipments], (shipments) => {
-  const counts: Record<ShipmentStatus, number> = {
-    Unassigned: 0,
-    'Out for Delivery': 0,
-    Delivered: 0,
-    Failed: 0,
-  };
-  for (const shipment of shipments) counts[shipment.status] += 1;
-  return counts;
-});
-
 export const selectCities = createSelector([selectAllShipments], (shipments) =>
   [...new Set(shipments.map((s) => s.recipient.address.city))].sort((a, b) => a.localeCompare(b)),
 );
@@ -75,16 +64,12 @@ export const selectMyFinishedStopIds = createSelector(
 );
 
 export const selectRouteKpis = createSelector([selectMyRoute], (route) => {
-  const sumCod = (stops: Shipment[]) =>
-    Math.round(stops.reduce((total, stop) => total + stop.codAmount, 0) * 100) / 100;
-  const delivered = route.filter((s) => s.status === 'Delivered');
-  const remaining = route.filter(isActive);
+  const remainingCents = route
+    .filter(isActive)
+    .reduce((total, stop) => total + Math.round(stop.codAmount * 100), 0);
   return {
     assignedStops: route.length,
-    remainingStops: remaining.length,
-    completedDeliveries: delivered.length,
-    failedDeliveries: route.length - delivered.length - remaining.length,
-    remainingCod: sumCod(remaining),
-    collectedCod: sumCod(delivered),
+    completedDeliveries: route.filter((s) => s.status === 'Delivered').length,
+    remainingCod: remainingCents / 100,
   };
 });

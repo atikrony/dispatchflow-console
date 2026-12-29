@@ -10,14 +10,12 @@ import { ParcelCard } from './ParcelCard';
 interface SortableParcelProps {
   trackingId: string;
   columnId: ColumnId;
-  position?: number;
   onMove: (trackingId: string, from: ColumnId) => void;
 }
 
 export const SortableParcel = memo(function SortableParcel({
   trackingId,
   columnId,
-  position,
   onMove,
 }: SortableParcelProps) {
   const shipment = useAppSelector((state) => selectShipmentById(state, trackingId));
@@ -47,7 +45,6 @@ export const SortableParcel = memo(function SortableParcel({
       <ParcelCard
         shipment={shipment}
         columnId={columnId}
-        position={position}
         onMove={() => onMove(trackingId, columnId)}
         handleProps={{
           ...attributes,

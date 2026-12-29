@@ -1,30 +1,25 @@
-import DarkModeOutlined from '@mui/icons-material/DarkModeOutlined';
-import LightModeOutlined from '@mui/icons-material/LightModeOutlined';
-import Logout from '@mui/icons-material/Logout';
+import LocalShipping from '@mui/icons-material/LocalShipping';
+import MenuIcon from '@mui/icons-material/Menu';
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
-import IconButton from '@mui/material/IconButton';
 import Link from '@mui/material/Link';
-import { useColorScheme } from '@mui/material/styles';
 import Toolbar from '@mui/material/Toolbar';
-import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import { Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { useAppSelector } from '../app/hooks';
-import type { Role } from '../config/accounts';
 import { signOut } from '../features/auth/authService';
 import { selectUser } from '../features/auth/authSlice';
-import { BrandMark } from './BrandMark';
+import { PAGE_GUTTER, WORKSPACE_WIDTH } from '../theme/layout';
+import { AccountMenu } from './AccountMenu';
 import { FullPageLoader } from './FullPageLoader';
+import { RoutePinsIcon } from './icons';
 import { useNotify } from './notifications/notifyContext';
 
-const ROLE_LABEL: Record<Role, string> = {
-  admin: 'Dispatch manager',
-  user: 'Delivery driver',
-};
+// Loaded on demand, so a driver's browser never downloads dispatch code.
+const AdminMenu = lazy(() => import('../features/admin/AdminMenu'));
 
 /** Shows the message a route guard attached when it redirected here, then forgets it. */
 function useRedirectNotice() {
@@ -43,12 +38,10 @@ function useRedirectNotice() {
 export function AppShell() {
   const user = useAppSelector(selectUser);
   const notify = useNotify();
-  const { colorScheme, setMode } = useColorScheme();
   const [isSigningOut, setIsSigningOut] = useState(false);
   useRedirectNotice();
 
-  const isDark = colorScheme === 'dark';
-  const schemeLabel = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+  const isAdmin = user?.role === 'admin';
 
   const handleSignOut = async () => {
     setIsSigningOut(true);
@@ -59,6 +52,20 @@ export function AppShell() {
       notify({ message: 'Logout failed. Try again.', severity: 'error' });
     }
   };
+
+  const roleChip = (
+    <Chip
+      label={isAdmin ? 'Admin: Dispatch Manager' : 'Normal User: Delivery Driver'}
+      size="small"
+      sx={{
+        display: { xs: 'none', sm: 'inline-flex' },
+        bgcolor: '#E4E4E7',
+        color: '#26282B',
+        fontWeight: isAdmin ? 400 : 500,
+        fontSize: isAdmin ? '0.75rem' : undefined,
+      }}
+    />
+  );
 
   return (
     <>
@@ -80,55 +87,49 @@ export function AppShell() {
       </Link>
       <AppBar
         position="sticky"
-        elevation={0}
+        elevation={isAdmin ? 4 : 0}
         enableColorOnDark
-        sx={{ bgcolor: 'sign.panel', backgroundImage: 'none', color: '#fff' }}
+        sx={{ bgcolor: 'brand.main', backgroundImage: 'none', color: '#fff' }}
       >
-        <Toolbar sx={{ gap: { xs: 0.5, sm: 2 }, minHeight: { xs: 56, sm: 60 } }}>
-          <BrandMark />
-          <Typography component="span" sx={{ typography: 'h2', color: 'inherit' }} noWrap>
-            DispatchFlow
+        <Toolbar
+          disableGutters
+          variant="dense"
+          sx={{
+            gap: { xs: 0.5, sm: 1.25 },
+            width: '100%',
+            maxWidth: isAdmin ? undefined : WORKSPACE_WIDTH,
+            '&.MuiToolbar-root': { minHeight: isAdmin ? 54 : 56 },
+            mx: 'auto',
+            px: PAGE_GUTTER,
+          }}
+        >
+          {isAdmin && (
+            <Suspense fallback={<MenuIcon sx={{ mr: 1 }} />}>
+              <AdminMenu />
+            </Suspense>
+          )}
+          {isAdmin ? (
+            <LocalShipping sx={{ display: { xs: 'none', sm: 'block' }, fontSize: 21, mr: -0.5 }} />
+          ) : (
+            <RoutePinsIcon sx={{ fontSize: 24, mr: { xs: 0.5, sm: 0 } }} />
+          )}
+          <Typography
+            variant="h1"
+            noWrap
+            sx={{ minWidth: 0, fontSize: { xs: '0.9375rem', sm: '1.0625rem' } }}
+          >
+            {isAdmin ? 'DispatchFlow Console' : 'Driver Route Workspace'}
           </Typography>
-          {user && (
-            <Chip
-              label={ROLE_LABEL[user.role]}
-              size="small"
-              sx={{
-                display: { xs: 'none', sm: 'inline-flex' },
-                bgcolor: 'sign.marker',
-                color: 'sign.onMarker',
-              }}
-            />
-          )}
+          {isAdmin && roleChip}
           <Box sx={{ flexGrow: 1 }} />
-          {user && (
-            <Typography
-              variant="body2"
-              noWrap
-              sx={{ display: { xs: 'none', md: 'block' }, color: 'inherit' }}
-            >
-              {user.email}
-            </Typography>
-          )}
-          <Tooltip title={schemeLabel}>
-            <IconButton
-              color="inherit"
-              aria-label={schemeLabel}
-              onClick={() => setMode(isDark ? 'light' : 'dark')}
-            >
-              {isDark ? <LightModeOutlined /> : <DarkModeOutlined />}
-            </IconButton>
-          </Tooltip>
+          {!isAdmin && roleChip}
+          {user && <AccountMenu email={user.email} />}
           <Button
             color="inherit"
             variant="outlined"
-            startIcon={<Logout />}
             loading={isSigningOut}
             onClick={() => void handleSignOut()}
-            sx={{
-              borderColor: 'rgb(255 255 255 / 0.6)',
-              '& .MuiButton-startIcon': { display: { xs: 'none', sm: 'inherit' } },
-            }}
+            sx={{ height: 31, px: 1.5, borderColor: 'rgb(255 255 255 / 0.6)' }}
           >
             Logout
           </Button>

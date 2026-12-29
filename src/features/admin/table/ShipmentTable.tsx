@@ -23,6 +23,7 @@ import {
   stopFailed,
 } from '../../shipments/shipmentsSlice';
 import type { ShipmentStatus } from '../../shipments/types';
+import { HEADING_SCROLL_MARGIN, TABLE_HEADING_ID } from '../sections';
 import { COLUMNS, TABLE_MIN_WIDTH } from './columns';
 import { selectTableFilters, selectVisibleShipmentIds } from './selectors';
 import { ShipmentRow } from './ShipmentRow';
@@ -60,6 +61,12 @@ const PINNED_COLUMNS: SystemStyleObject<Theme> = {
     right: '100%',
     background: 'linear-gradient(to left, rgb(0 0 0 / 0.18), transparent)',
   },
+};
+
+/** The arrow hangs in the cell padding, so it never pushes a heading out of its column. */
+const SORT_LABEL: SystemStyleObject<Theme> = {
+  verticalAlign: 'top',
+  '& .MuiTableSortLabel-icon': { position: 'absolute', left: '100%', mx: 0.25, fontSize: 14 },
 };
 
 const pinClass = (columnId: string) =>
@@ -119,7 +126,14 @@ export function ShipmentTable() {
   };
 
   return (
-    <Paper variant="outlined">
+    <Paper component="section" aria-labelledby={TABLE_HEADING_ID} elevation={1}>
+      <Typography
+        variant="h2"
+        id={TABLE_HEADING_ID}
+        sx={{ px: 1.75, pt: 1.75, pb: 1.75, scrollMarginTop: HEADING_SCROLL_MARGIN }}
+      >
+        Master Shipment Table
+      </Typography>
       <TableToolbar />
       <TableContainer
         ref={scrollRef}
@@ -128,9 +142,8 @@ export function ShipmentTable() {
         sx={[
           {
             containerType: 'inline-size',
-            maxHeight: 'min(72dvh, 760px)',
-            borderTop: '1px solid',
-            borderColor: 'divider',
+            maxHeight: 'min(80dvh, 900px)',
+            mt: 1.25,
           },
           PINNED_COLUMNS,
         ]}
@@ -144,8 +157,11 @@ export function ShipmentTable() {
             minWidth: TABLE_MIN_WIDTH,
             '& > thead th, & > tbody > .shipment-row > *': {
               px: 1,
-              fontSize: '0.875rem',
+              py: 0.5,
             },
+            '& tbody .pin-left.pin-left': { pl: 1.5 },
+            // Lines the heading up with the tracking IDs, past the pin.
+            '& thead .pin-left.pin-left': { pl: 5.5 },
           }}
         >
           <colgroup>
@@ -160,16 +176,16 @@ export function ShipmentTable() {
                 return (
                   <TableCell
                     key={column.id}
-                    align={column.align}
                     className={pinClass(column.id)}
                     sortDirection={isSorted ? sortDirection : false}
-                    sx={{ bgcolor: 'background.paper', whiteSpace: 'nowrap', height: 44 }}
+                    sx={{ bgcolor: 'background.paper', whiteSpace: 'nowrap', height: 38 }}
                   >
                     {column.sortKey ? (
                       <TableSortLabel
                         active={isSorted}
                         direction={isSorted ? sortDirection : 'asc'}
                         onClick={() => column.sortKey && dispatch(sortToggled(column.sortKey))}
+                        sx={SORT_LABEL}
                       >
                         {column.label}
                       </TableSortLabel>
@@ -181,7 +197,7 @@ export function ShipmentTable() {
               })}
             </TableRow>
           </TableHead>
-          <TableBody sx={{ '& > .shipment-row': { height: 57 } }}>
+          <TableBody sx={{ '& > .shipment-row': { height: 43 } }}>
             {visibleIds.map((id) => (
               <ShipmentRow
                 key={id}

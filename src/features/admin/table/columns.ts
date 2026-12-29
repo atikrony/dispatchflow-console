@@ -5,21 +5,20 @@ export interface Column {
   label: string;
   width: number;
   sortKey?: SortKey;
-  align?: 'right';
 }
 
 /** Minimum widths. Together they fit a 1366px laptop; wider screens stretch every column. */
 export const COLUMNS: Column[] = [
-  { id: 'trackingId', label: 'Tracking ID', width: 104, sortKey: 'trackingId' },
-  { id: 'recipient', label: 'Recipient', width: 126, sortKey: 'recipient' },
-  { id: 'phone', label: 'Phone', width: 118 },
-  { id: 'street', label: 'Full street address', width: 122 },
-  { id: 'city', label: 'City / postal code', width: 140, sortKey: 'city' },
-  { id: 'manifest', label: 'Manifest items summary', width: 154 },
-  { id: 'cod', label: 'COD total', width: 90, sortKey: 'codAmount', align: 'right' },
-  { id: 'priority', label: 'Priority', width: 134, sortKey: 'priority' },
-  { id: 'status', label: 'Status', width: 172, sortKey: 'status' },
-  { id: 'actions', label: 'Actions', width: 124 },
+  { id: 'trackingId', label: 'Tracking ID', width: 128, sortKey: 'trackingId' },
+  { id: 'recipient', label: 'Recipient & Company', width: 140, sortKey: 'recipient' },
+  { id: 'phone', label: 'Phone', width: 116 },
+  { id: 'street', label: 'Full Street Address', width: 148 },
+  { id: 'city', label: 'City/Zip', width: 120, sortKey: 'city' },
+  { id: 'manifest', label: 'Parcel Manifest Summary', width: 220 },
+  { id: 'cod', label: 'COD Total', width: 82, sortKey: 'codAmount' },
+  { id: 'priority', label: 'Priority', width: 112, sortKey: 'priority' },
+  { id: 'status', label: 'Status', width: 142, sortKey: 'status' },
+  { id: 'actions', label: 'Actions', width: 94 },
 ];
 
 export const TABLE_MIN_WIDTH = COLUMNS.reduce((total, column) => total + column.width, 0);

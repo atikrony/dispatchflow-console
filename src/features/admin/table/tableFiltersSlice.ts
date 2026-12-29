@@ -15,7 +15,8 @@ export interface TableFilters {
   statuses: ShipmentStatus[];
   priorities: ShipmentPriority[];
   cities: string[];
-  sortKey: SortKey;
+  /** null keeps the natural order, by tracking ID, without marking a column as sorted. */
+  sortKey: SortKey | null;
   sortDirection: 'asc' | 'desc';
 }
 
@@ -24,7 +25,7 @@ const initialState: TableFilters = {
   statuses: [],
   priorities: [],
   cities: [],
-  sortKey: 'trackingId',
+  sortKey: null,
   sortDirection: 'asc',
 };
 

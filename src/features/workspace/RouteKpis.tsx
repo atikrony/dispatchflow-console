@@ -1,38 +1,74 @@
+import Box from '@mui/material/Box';
 import Grid, { type GridSize } from '@mui/material/Grid';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
+import type { ReactNode } from 'react';
 import { useAppSelector } from '../../app/hooks';
+import { BanknotesIcon, CircleCheckIcon, FastTruckIcon } from '../../components/icons';
 import { formatMoney } from '../../lib/format';
-import { signPlate } from '../../theme/signPlate';
 import { selectRouteKpis } from '../shipments/selectors';
 
-interface KpiSignProps {
+interface KpiCardProps {
   label: string;
   value: string;
-  detail: string;
-  /** Grid columns out of 12 on phones; from md up the signs share one row. */
+  icon: ReactNode;
+  tint: 'blue' | 'green' | 'amber';
+  /** Grid columns out of 12 on phones; from md up the cards share one row. */
   phoneSize: GridSize;
 }
 
-function KpiSign({ label, value, detail, phoneSize }: KpiSignProps) {
+function KpiCard({ label, value, icon, tint, phoneSize }: KpiCardProps) {
   return (
     <Grid component="li" size={{ xs: phoneSize, md: 4 }}>
-      <Paper elevation={0} sx={{ ...signPlate(), height: '100%', px: 2.5, py: 2 }}>
-        <Typography variant="subtitle2" component="h2">
-          {label}
-        </Typography>
-        <Typography
-          component="p"
+      <Paper
+        variant="outlined"
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: { xs: 1, sm: 1.75 },
+          height: '100%',
+          minHeight: 86,
+          px: { xs: 1.25, sm: 2.5 },
+          py: 1.5,
+          boxShadow: '0 1px 2px rgb(0 0 0 / 0.05)',
+        }}
+      >
+        <Box
+          aria-hidden
           sx={{
-            typography: 'h1',
-            fontSize: { xs: '1.875rem', md: '2.25rem' },
-            lineHeight: 1.15,
-            overflowWrap: 'anywhere',
+            display: 'grid',
+            placeItems: 'center',
+            width: 42,
+            height: 42,
+            flexShrink: 0,
+            borderRadius: 1,
+            bgcolor: `tint.${tint}.fill`,
+            color: `tint.${tint}.text`,
           }}
         >
-          {value}
-        </Typography>
-        <Typography variant="body2">{detail}</Typography>
+          {icon}
+        </Box>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            component="h2"
+            color="textSecondary"
+            sx={{
+              fontSize: '0.6563rem',
+              fontWeight: 500,
+              lineHeight: 1.4,
+              letterSpacing: '0.05em',
+              textTransform: 'uppercase',
+            }}
+          >
+            {label}
+          </Typography>
+          <Typography
+            component="p"
+            sx={{ fontSize: '1.2813rem', fontWeight: 600, lineHeight: 1.3, overflowWrap: 'anywhere' }}
+          >
+            {value}
+          </Typography>
+        </Box>
       </Paper>
     </Grid>
   );
@@ -45,25 +81,28 @@ export function RouteKpis() {
       container
       component="ul"
       aria-label="Route summary"
-      spacing={{ xs: 1, sm: 1.5 }}
+      spacing={{ xs: 1.25, sm: 2.5 }}
       sx={{ listStyle: 'none', p: 0, m: 0 }}
     >
-      <KpiSign
-        label="Assigned stops"
+      <KpiCard
+        label="Assigned Stops"
         value={String(kpis.assignedStops)}
-        detail={`${kpis.remainingStops} still to visit`}
+        icon={<FastTruckIcon />}
+        tint="blue"
         phoneSize={6}
       />
-      <KpiSign
-        label="Completed deliveries"
+      <KpiCard
+        label="Completed Deliveries"
         value={`${kpis.completedDeliveries} / ${kpis.assignedStops}`}
-        detail={`${kpis.failedDeliveries} failed`}
+        icon={<CircleCheckIcon />}
+        tint="green"
         phoneSize={6}
       />
-      <KpiSign
-        label="Remaining COD cash to collect"
+      <KpiCard
+        label="Remaining COD Cash"
         value={formatMoney(kpis.remainingCod)}
-        detail={`${formatMoney(kpis.collectedCod)} collected`}
+        icon={<BanknotesIcon />}
+        tint="amber"
         phoneSize={12}
       />
     </Grid>

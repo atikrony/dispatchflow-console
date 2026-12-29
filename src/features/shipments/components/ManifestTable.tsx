@@ -1,3 +1,4 @@
+import Paper from '@mui/material/Paper';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -7,41 +8,32 @@ import TableRow from '@mui/material/TableRow';
 import { formatMoney } from '../../../lib/format';
 import type { Shipment } from '../types';
 
-const UNIT_PRICE_CELL = { display: { xs: 'none', sm: 'table-cell' }, width: 112 };
+const UNIT_PRICE_CELL = { display: { xs: 'none', sm: 'table-cell' }, width: '21%' };
 
-/** The parcel's contents, ending in how the item prices become the COD amount. */
+/** The products inside a parcel. */
 export function ManifestTable({ shipment }: { shipment: Shipment }) {
-  const discount = shipment.itemsTotal - shipment.codAmount;
-
-  const summaryRow = (label: string, amount: number, isTotal = false) => (
-    <TableRow
-      sx={{ '& td, & th': { border: 0, py: 0.5, fontWeight: isTotal ? 600 : 400 } }}
-    >
-      <TableCell component="th" scope="row" colSpan={2}>
-        {label}
-      </TableCell>
-      <TableCell sx={UNIT_PRICE_CELL} />
-      <TableCell align="right">{formatMoney(amount)}</TableCell>
-    </TableRow>
-  );
-
   return (
-    <TableContainer>
+    <TableContainer component={Paper} variant="outlined">
       <Table
         size="small"
         aria-label={`Parcel contents of ${shipment.trackingId}`}
-        sx={{ tableLayout: 'fixed', '& th, & td': { px: { xs: 0.5, sm: 2 } } }}
+        sx={{
+          tableLayout: 'fixed',
+          '& th, & td': { px: { xs: 0.75, sm: 1.25 }, py: 0.75 },
+          '& thead th': { bgcolor: 'background.default' },
+          '& tbody tr:last-of-type td': { borderBottom: 0 },
+        }}
       >
         <TableHead>
           <TableRow>
-            <TableCell>Item</TableCell>
-            <TableCell align="right" sx={{ width: { xs: 32, sm: 72 } }}>
+            <TableCell>Product Title</TableCell>
+            <TableCell align="right" sx={{ width: { xs: 36, sm: '15%' } }}>
               Qty
             </TableCell>
             <TableCell align="right" sx={UNIT_PRICE_CELL}>
-              Unit price
+              Unit Price
             </TableCell>
-            <TableCell align="right" sx={{ width: { xs: 84, sm: 128 } }}>
+            <TableCell align="right" sx={{ width: { xs: 88, sm: '21%' } }}>
               Subtotal
             </TableCell>
           </TableRow>
@@ -57,9 +49,6 @@ export function ManifestTable({ shipment }: { shipment: Shipment }) {
               <TableCell align="right">{formatMoney(item.subtotal)}</TableCell>
             </TableRow>
           ))}
-          {summaryRow('Items total', shipment.itemsTotal)}
-          {summaryRow('Discount', -discount)}
-          {summaryRow('Cash on delivery', shipment.codAmount, true)}
         </TableBody>
       </Table>
     </TableContainer>

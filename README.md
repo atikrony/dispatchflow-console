@@ -95,21 +95,25 @@ npm run dev
 src/
   app/            store, router, localStorage sync
   config/         environment, test accounts, role mapping
-  components/     app bar, notifications, truncated text
+  components/     app bar, page banner, icons, notifications, truncated text
   features/
     auth/         Firebase service, session slice, route guards, login page
     shipments/    DummyJSON client, merge logic, slice, selectors, shared UI
     workspace/    driver page: KPIs, sortable route, stop cards
-    admin/        dispatch board and master table
+    admin/        main menu, dispatch board and master table
   theme/          MUI theme per role, light and dark
 ```
+
+### Interface
+
+Both screens follow the reference wireframes in the brief: Material blue and Roboto for dispatch, teal and Inter for the driver. The menu behind the signed-in email switches between light and dark mode.
 
 ### Data
 
 - On first load, `seedShipments` fetches `/users?limit=25` and `/carts?limit=20` in parallel and pairs each cart with one user by `cart.userId`. Five parcels start on the driver's route, covering every outcome; fifteen start in the pool.
 - Shipments are stored with `createEntityAdapter`, keyed by tracking ID. The pool, the queue, the route, the KPIs and the filtered table are all memoized selectors over that one collection, so the two roles cannot disagree.
 - Every change is saved to `localStorage`. Other tabs pick it up through the `storage` event.
-- **Reset demo data** on the admin page fetches a fresh copy.
+- **Reset demo data** in the admin's main menu fetches a fresh copy.
 
 ### Rules the reducers enforce
 
@@ -125,11 +129,11 @@ src/
 
 ### Table
 
-A plain MUI `Table` is used because pinned columns are a paid feature of MUI X DataGrid. Column widths are fixed, long text is cut to one line with a tooltip, and Tracking ID and Actions stay pinned while the rest scrolls. An expanded manifest stays in view during sideways scrolling.
+A plain MUI `Table` is used because pinned columns are a paid feature of MUI X DataGrid. Column widths are fixed, long text is cut to one line with a tooltip, and Tracking ID and Actions stay pinned while the rest scrolls. An opened cart stays in view during sideways scrolling.
 
 ### Accessibility
 
-Both drag-and-drop areas work with a mouse, touch and the keyboard, and announce moves to screen readers. On the dispatch board, each parcel also has an arrow button that does the same as dragging it across.
+Both drag-and-drop areas work with a mouse, touch and the keyboard, and announce moves to screen readers. On the dispatch board, each parcel also has an arrow button that does the same as dragging it across. It appears on hover or keyboard focus, and is always there on touch screens.
 
 ## Deployment
 
