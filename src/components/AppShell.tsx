@@ -4,7 +4,6 @@ import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
-import Link from '@mui/material/Link';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import { lazy, Suspense, useEffect, useState } from 'react';
@@ -69,22 +68,6 @@ export function AppShell() {
 
   return (
     <>
-      <Link
-        href="#main"
-        sx={{
-          position: 'fixed',
-          top: 8,
-          left: 8,
-          zIndex: 'tooltip',
-          px: 2,
-          py: 1,
-          bgcolor: 'background.paper',
-          transform: 'translateY(-200%)',
-          '&:focus': { transform: 'none' },
-        }}
-      >
-        Skip to content
-      </Link>
       <AppBar
         position="sticky"
         elevation={isAdmin ? 4 : 0}
@@ -135,7 +118,7 @@ export function AppShell() {
           </Button>
         </Toolbar>
       </AppBar>
-      <Box component="main" id="main" tabIndex={-1} sx={{ outline: 'none' }}>
+      <Box component="main">
         <Suspense fallback={<FullPageLoader label="Loading page" />}>
           <Outlet />
         </Suspense>
